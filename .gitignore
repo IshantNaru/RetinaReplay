@@ -67,3 +67,10 @@ lightning_logs/
 .env
 *.env
 secrets.yaml
+
+# ── Large local files — keep out of the repo ──────────────────────────────────
+RetinaReplay-HF.zip
+*.zip
+nsddata/
+nsd_expdesign.mat
+reconstructions/

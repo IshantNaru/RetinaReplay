@@ -1,20 +1,22 @@
-# RetinaReplay — Generative Reconstruction of Visual Perceptions from Brain fMRI Data
+# RetinaReplay — Generative Reconstruction of Visual Perceptions from Brain fMRI Data via Lightweight MLP Encoders
 
 <p align="center">
   <img src="assets/pipeline_overview.png" alt="RetinaReplay Pipeline" width="600"/>
 </p>
 
 <p align="center">
-  <a href="https://arxiv.org/abs/XXXX.XXXXX"><img src="https://img.shields.io/badge/arXiv-Preprint-b31b1b?style=flat&logo=arxiv"/></a>
+  <a href="paper/RetinaReplay_preprint.pdf"><img src="https://img.shields.io/badge/Paper-Preprint%20(PDF)-b31b1b?style=flat&logo=arxiv"/></a>
   <a href="https://huggingface.co/datasets/IshantSingh94/RetinaReplay"><img src="https://img.shields.io/badge/🤗%20HuggingFace-Gated%20Dataset-FFD21F"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-CC%20BY--NC--ND%204.0-lightgrey"/></a>
   <img src="https://img.shields.io/badge/Python-3.9+-blue?logo=python"/>
   <img src="https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch"/>
 </p>
 
+**Paper:** [Preprint (PDF)](paper/RetinaReplay_preprint.pdf) — submitted to arXiv (cs.CV), December 2026.
+
 ---
 
-> **RetinaReplay** is a lightweight fMRI-to-image reconstruction framework that replaces the linear ridge-regression encoders of the [Takagi & Nishimoto (CVPR 2023)](https://arxiv.org/abs/2303.05334) baseline with nonlinear MLP encoders trained with composite loss functions, achieving substantial improvements in both encoder correlation and downstream perceptual reconstruction quality — without the overhead of current state-of-the-art pipelines.
+> **RetinaReplay** is a lightweight fMRI-to-image reconstruction framework that replaces the linear ridge-regression encoders of the [Takagi & Nishimoto (CVPR 2023)](https://cvpr.thecvf.com/virtual/2023/poster/21159) baseline with nonlinear MLP encoders trained with composite loss functions, achieving substantial improvements in both encoder correlation and downstream perceptual reconstruction quality — without the overhead of current state-of-the-art pipelines.
 
 ---
 
@@ -22,7 +24,7 @@
 
 When you look at an image, your brain generates a unique pattern of neural activity — a kind of fingerprint of what you're seeing. RetinaReplay asks: if we can measure that brain activity, can we reconstruct the original image from it?
 
-This is made possible by fMRI — a brain scanning technique that measures blood flow changes across the brain as a proxy for neural activity. The **Natural Scenes Dataset (NSD)** captured these signals from 8 subjects while they viewed 73,000 natural images inside a 7-Tesla MRI scanner — one of the most powerful available. Each image was shown 3 times per subject across 30–40 scanning sessions, producing a rich dataset of brain responses to real-world visual scenes.
+This is made possible by fMRI — a brain scanning technique that measures blood flow changes across the brain as a proxy for neural activity. The **Natural Scenes Dataset (NSD)** captured these signals from 8 subjects inside a 7-Tesla MRI scanner — one of the most powerful available. Each subject viewed 9,000–10,000 natural images (drawn from a pool of 73,000 MS-COCO scenes), each shown up to 3 times across 30–40 scanning sessions, producing a rich dataset of brain responses to real-world visual scenes.
 
 The challenge: given only the brain signals, recover what the person was looking at.
 
@@ -34,14 +36,14 @@ The challenge: given only the brain signals, recover what the person was looking
 |---|---|
 | Subjects | 8 (4 full-data: subj01, subj02, subj05, subj07) |
 | Scanner | 7-Tesla MRI |
-| Images | 73,000 MS-COCO natural scenes, center-cropped to 425×425 |
+| Images | 9,000–10,000 per subject, from a pool of 73,000 MS-COCO natural scenes, center-cropped to 425×425 |
 | Sessions | 30–40 per subject |
-| Trials | ~750 per session (each image shown 3 times) |
+| Trials | ~750 per session (each image shown up to 3 times) |
 | Test set | 1,000 shared images seen by all subjects |
 | Annotations | 5 COCO captions per image |
 | fMRI format | Beta weights at 1.8mm isotropic resolution |
 
-**This project uses Subject 1 only**, restricted to one subject due to computational constraints at the time of the project. Training used 24,980 individual trials; evaluation used 982 averaged test samples. Hardware: NVIDIA RTX 4060 (8GB) for preprocessing and reconstruction, NVIDIA A100 (40GB, Google Colab Pro) and RTX 4060 for MLP training.
+**This project uses Subject 1 only**, restricted to one subject due to computational constraints at the time of the project. Training used 24,980 individual trials; evaluation used 982 averaged test samples. Hardware: NVIDIA A100 (40GB, Google Colab Pro) for MLP training; NVIDIA RTX 4060 (8GB) for preprocessing and reconstruction.
 
 NSD data access: [naturalscenesdataset.org](http://naturalscenesdataset.org)
 
@@ -83,7 +85,7 @@ The two streams condition Stable Diffusion at different stages — spatial struc
 | Takagi & Nishimoto | Ridge | MSE | 0.457 | 0.275 |
 | **Ours** | MLP | MSE | 0.542 | **0.359** |
 | **Ours** | MLP | MSE + 0.1×KLD | 0.546 | 0.355 |
-| **Ours** | MLP | MSE + 0.3×CosSim | 0.540 | 0.355 |
+| **Ours** | MLP | MSE + 0.3×CosSim | 0.539 | 0.355 |
 | **Ours** | MLP | MSE + 0.5×CosSim | 0.547 | 0.356 |
 | **Ours** | MLP | MSE + 0.7×CosSim | **0.559** | 0.354 |
 | **Ours (hybrid)** | Ridge (z) + MLP (c) | Mixed | **0.579** | 0.344 |
@@ -110,11 +112,11 @@ RetinaReplay builds directly on the dual-pathway conditioning framework of Takag
 | Contribution | Description |
 |---|---|
 | **MLP Encoders** | Nonlinear feedforward networks replace ridge regression for both Early and Ventral cortex pathways |
-| **PCA Compression** | Dimensionality reduction applied prior to each MLP, reducing parameters by 34.2% while preserving reconstruction quality |
+| **PCA Compression** | Voxels projected onto 768 whitened principal components before each MLP; halves the early-cortex encoder and keeps both encoders 44–47% smaller than the ridge baseline |
 | **ELU Activation** | Smooth gradient flow, near-zero mean activations, selected via systematic ablation over 5 activation functions |
-| **Composite Loss** | MSE combined with cosine-similarity loss and KL Divergence, targeting both magnitude and directional alignment |
+| **Composite Loss** | MSE combined with either a cosine-similarity or a KL-divergence term, targeting both magnitude and overall pattern |
 
-> Full architectural details, ablation tables, and methodology are in the [paper](https://arxiv.org/abs/XXXX.XXXXX).
+> Full architectural details, ablation tables, and methodology are in the [paper](paper/RetinaReplay_preprint.pdf).
 > Training code is not released. Reproduction is supported via pre-decoded prediction files (see below).
 
 ---
@@ -126,7 +128,11 @@ RetinaReplay/
 │
 ├── README.md
 ├── LICENSE                         ← CC BY-NC-ND 4.0
+├── CITATION.cff                    ← citation metadata ("Cite this repository")
 ├── requirements.txt
+│
+├── paper/
+│   └── RetinaReplay_preprint.pdf   ← preprint (submitted to arXiv, Dec 2026)
 │
 ├── test_data/                      ← 100 NSD ground truth test images (Subject 1)
 │   ├── 000.png                     ← corresponds to prediction array row 0
@@ -267,12 +273,13 @@ Preprocessing scripts in `stage1_preprocessing/` assume the standard NSD directo
 If you use RetinaReplay in your research, please cite:
 
 ```bibtex
-@article{naru2026retinareplay,
-  title     = {RetinaReplay: Generative Reconstruction of Visual Perceptions
-               from Brain fMRI Data via Lightweight MLP Encoders},
-  author    = {Naru, Ishant},
-  journal   = {arXiv preprint arXiv:XXXX.XXXXX},
-  year      = {2026}
+@misc{naru2026retinareplay,
+  title  = {RetinaReplay: Generative Reconstruction of Visual Perceptions
+            from Brain fMRI Data via Lightweight MLP Encoders},
+  author = {Naru, Ishant},
+  year   = {2026},
+  note   = {Preprint, submitted to arXiv},
+  url    = {https://github.com/IshantNaru/RetinaReplay}
 }
 ```
 
@@ -282,7 +289,7 @@ If you use RetinaReplay in your research, please cite:
 
 Thanks to Dr. Kashif Rajpoot and Dr. Mian M. Hamayun at the University of Birmingham for supervision and guidance.
 Thanks to the NSD team for making their dataset publicly available.
-This work builds on the framework of [Takagi & Nishimoto (CVPR 2023)](https://arxiv.org/abs/2303.05334).
+This work builds on the framework of [Takagi & Nishimoto (CVPR 2023)](https://cvpr.thecvf.com/virtual/2023/poster/21159).
 
 ---
 

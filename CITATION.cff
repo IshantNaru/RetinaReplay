@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use RetinaReplay in your research, please cite it as below."
+title: "RetinaReplay: Generative Reconstruction of Visual Perceptions from Brain fMRI Data via Lightweight MLP Encoders"
+type: software
+authors:
+  - family-names: Naru
+    given-names: Ishant
+    orcid: "https://orcid.org/0009-0001-1889-9590"
+repository-code: "https://github.com/IshantNaru/RetinaReplay"
+license: CC-BY-NC-ND-4.0
+keywords:
+  - fMRI
+  - neural decoding
+  - visual reconstruction
+  - Stable Diffusion
+  - Natural Scenes Dataset
+preferred-citation:
+  type: article
+  title: "RetinaReplay: Generative Reconstruction of Visual Perceptions from Brain fMRI Data via Lightweight MLP Encoders"
+  authors:
+    - family-names: Naru
+      given-names: Ishant
+      orcid: "https://orcid.org/0009-0001-1889-9590"
+  year: 2026
+  notes: "Preprint, submitted to arXiv"
+  url: "https://github.com/IshantNaru/RetinaReplay"
